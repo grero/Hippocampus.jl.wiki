@@ -57,11 +57,13 @@ with_theme(theme_minimal()) do
 end
 ```
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ea7835c7-ecec-44b3-91aa-32f3c98db832">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/aba30f57-4281-4d85-bb36-46a787e15dc0">
   <img width="600" height="250" alt="spatial_map_illustration" src="https://github.com/user-attachments/assets/7b2d0b12-68e3-4428-837f-8fb151637cd3#gh-light-mode-only" />
 </picture>
 
 The left panel shows the raw firing rate map, while the right panel shows the map after applying Laplace smoothing.
 
 ## Details on the smoothing
-To get a better estimate of the *actual* spatial firing rate of a cell, we essentially treat each measured spike count and bin occupancy as samples from underlying distributions. To approximate these distributions, we smooth the spike counts and the occupancy separately, and then approximate true underlying continuous firing rate as the ratio between the smoothed spike counts and the smoothed bin occupancy.  
+To get a better estimate of the *actual* spatial firing rate of a cell, we essentially treat each measured spike count and bin occupancy as samples from underlying distributions. To approximate these distributions, we smooth the spike counts and the occupancy separately, and then approximate the true underlying continuous firing rate as the ratio between the smoothed spike counts and the smoothed bin occupancy.
+
+One challenge is applying smoothing in such a way that it respects the layout of the arena. For instance, when smoothing the floor, we want to make sure that we do not smooth inside the pillars. One way to achieve this would be to first smooth in an unconstrained manner, and then filter out the parts of the floor where the pillars are located.    
