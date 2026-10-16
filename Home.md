@@ -57,7 +57,7 @@ with_theme(theme_minimal()) do
 end
 ```
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/166e9960-4312-4bf7-86c5-e9e3747dfac2">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ea7835c7-ecec-44b3-91aa-32f3c98db832">
   <img width="600" height="250" alt="spatial_map_illustration" src="https://github.com/user-attachments/assets/7b2d0b12-68e3-4428-837f-8fb151637cd3#gh-light-mode-only" />
 </picture>
 
