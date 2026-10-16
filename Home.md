@@ -1,0 +1,22 @@
+# Compute spatial selectivity
+
+For a cell located at `celldir`, we can compute the Spatial Information Criterion (SIC) like this
+
+```julia
+using Hipppocampus
+
+sic = cd(celldir) do 
+       Hippocampus.compute_skaggs_sic(Hippocampus.SpatialInformationContent, 1_000;smooth=true, 
+                                                                                   smoothing_method=:laplace,
+                                                                                   α=0.1, niter=50,trial_start=2,
+                                                                                   min_speed=1.0, min_place_obs=5,
+                                                                                   min_place_duration=0.05,
+                                                                                   min_view_duration=0.02, min_view_obs=5,
+                                                                                   nrefinements=(p=3,g=2))
+end
+```
+
+This computes the SIC by first filtering out bins where the occupancy was at least 50ms for at least 5 trials (`min_place_duration`, `min_place_obs`), then smoothing the resulting map using a Laplace smoothing procedure with diffusion length α=0.1 with 50 iterations. We are also specifying that we want to only look at time points in the navigation phase (trial_start=2, i.e. after cue offset). 
+The parameter `nrefinements` essentially specifies the bin size we will use when mapping spike counts to either position on the wall or gaze position; `p=3` essentially means using a 40 by 40 grid for the floor, while `g=2` means that we use a slightly coarser grid for the gaze space. With `nrefinments=(p=3,g=2)`, we get 1344 bins on the floor and a total of 1312 bins on the maze surfaces. 
+
+To establish whether the computed SIC value is significant, we will be comparing it to the SIC value computed on surrogate data, obtained by randomly shifting spike times. For the example above, we will be creating 1,000 such surrogates. This is usually enough to get a sense of how much spatial information the cell contains compared to the shuffle, but to get real statistics, we would compare against at least 10,000 surrogates. 
