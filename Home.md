@@ -20,3 +20,15 @@ This computes the SIC by first filtering out bins where the occupancy was at lea
 The parameter `nrefinements` essentially specifies the bin size we will use when mapping spike counts to either position on the wall or gaze position; `p=3` essentially means using a 40 by 40 grid for the floor, while `g=2` means that we use a slightly coarser grid for the gaze space. With `nrefinments=(p=3,g=2)`, we get 1344 bins on the floor and a total of 1312 bins on the maze surfaces. 
 
 To establish whether the computed SIC value is significant, we will be comparing it to the SIC value computed on surrogate data, obtained by randomly shifting spike times. For the example above, we will be creating 1,000 such surrogates. This is usually enough to get a sense of how much spatial information the cell contains compared to the shuffle, but to get real statistics, we would compare against at least 10,000 surrogates. 
+
+To check whether the SIC is significant for this cell, we can compare the actual value, `sic.sic0` against the 97.5th percentile of the distribution of surrogate SIC values, `sic.sic`, like this:
+
+```julia
+sic.sic0 > percentile(sic.sic)
+```
+
+We can also conveniently compute this using the `issignficant` function in Hippocampus, which computes the significance at the specified p-value for most of the data the Hippocampus package computes. This is what it would look like here:
+
+```julia
+Hippocampus.issignificant(sic;pv_threshold=0.025)
+```
