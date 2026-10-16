@@ -59,6 +59,7 @@ end
 
 <img width="600" height="250" alt="spatial_map_illustration" src="https://github.com/user-attachments/assets/7b2d0b12-68e3-4428-837f-8fb151637cd3#gh-light-mode-only" />
 
+<img width="600" height="250" alt="spatial_map_illustration_dark" src="https://github.com/user-attachments/assets/abb0a72a-ee6a-4ef6-9be6-b42192d25714#gh-dark-mode-only" />
 
 The left panel shows the raw firing rate map, while the right panel shows the map after applying Laplace smoothing.
 
