@@ -56,10 +56,10 @@ with_theme(theme_minimal()) do
   fig
 end
 ```
-
-<img width="600" height="250" alt="spatial_map_illustration" src="https://github.com/user-attachments/assets/7b2d0b12-68e3-4428-837f-8fb151637cd3#gh-light-mode-only" />
-<img width="600" height="250" alt="spatial_map_illustration_dark" src="https://github.com/user-attachments/assets/166e9960-4312-4bf7-86c5-e9e3747dfac2#gh-dark-mode-only" />
-
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/166e9960-4312-4bf7-86c5-e9e3747dfac2">
+  <img width="600" height="250" alt="spatial_map_illustration" src="https://github.com/user-attachments/assets/7b2d0b12-68e3-4428-837f-8fb151637cd3#gh-light-mode-only" />
+</picture>
 
 The left panel shows the raw firing rate map, while the right panel shows the map after applying Laplace smoothing.
 
