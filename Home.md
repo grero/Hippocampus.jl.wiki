@@ -30,5 +30,33 @@ sic.sic0 > percentile(sic.sic)
 We can also conveniently compute this using the `issignficant` function in Hippocampus, which computes the significance at the specified p-value for most of the data the Hippocampus package computes. This is what it would look like here:
 
 ```julia
+
 Hippocampus.issignificant(sic;pv_threshold=0.025)
 ```
+
+We can plot the underlying spatial map used to compute the SIC. 
+
+```julia
+using CairoMakie
+spm = cd(celldir) do
+       Hippocampus.SpatialMapNew(;trial_start=2,min_speed=1.0, min_place_obs=5,min_place_duration=0.05, min_view_duration=0.02,
+                                   min_view_obs=5,nrefinements=(p=3,g=2))
+end
+
+# smooth using the same parameters
+
+spms = Hippocampus.SmoothedMap(spm;method=:laplace, α=0.1, niter=50)
+
+with_theme(theme_minimal()) do
+  fig = Figure(size=(600,250))
+  Hippocampus.plotmap!(GridLayout(fig[1,1]), spm)
+  Hippocampus.plotmap!(GridLayout(fig[1,2]), spms)
+  Label(fig[1,1,Top()], "Raw map")
+  Label(fig[1,2,Top()], "Smoothed map")
+  fig
+end
+```
+<img width="600" height="250" alt="spatial_map_illustration" src="https://github.com/user-attachments/assets/7b2d0b12-68e3-4428-837f-8fb151637cd3" />
+
+
+The left panel shows the raw firing rate map, while the right panel shows the map after applying Laplace smoothing.
