@@ -60,3 +60,6 @@ end
 
 
 The left panel shows the raw firing rate map, while the right panel shows the map after applying Laplace smoothing.
+
+## Details on the smoothing
+To get a better estimate of the *actual* spatial firing rate of a cell, we essentially treat each measured spike count and bin occupancy as samples from underlying distributions. To approximate these distributions, we smooth the spike counts and the occupancy separately, and then approximate true underlying continuous firing rate as the ratio between the smoothed spike counts and the smoothed bin occupancy.  
