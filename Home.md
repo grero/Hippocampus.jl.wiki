@@ -101,3 +101,36 @@ end
 ```
 
 Here, we make use of the `BLAS` function `mul!` to perform the matrix multiplication in-place, thereby avoiding unnecessary memory allocation in the inner loop. 
+
+
+To see why we should use Laplace smoothing over Gaussian smoothing on the un-occluded arena followed by masking, we'll consider a simple example. We create a toy cell with a spatial preference for locations right above the north-east pillar, along the pillar border. We can do that with following the code:
+
+```julia
+using Hippocampus, Meshes
+m_floor = Hippocampus.repair_mesh(Shadow("xy")(Hippocampus.floor_topology3(;nrefinements=2)));    
+# put a place field near one pillar
+occupancy = zeros(nelements(m_floor))
+weight = zeros(nelements(m_floor))
+
+# this the center of the "pace field"
+point = (5.0, 8.0)
+# get the neighborhood
+# choose a 7 element neighborhood around `point`
+kn = KNearestSearch(m_floor,7)
+idx = search(Meshes.Point(point...), kn) 
+
+occupancy = ones(nelements(m_floor))
+weight[idx] = rand(1:3, 7)
+```
+
+Next, we'll compare smoothing this map with a Laplace approach on the arena with the pillars, and compare the result to smoothing using a gaussian approach on the arena without the pillars. To make sure that the Laplace and Gaussian smoothing are equivalent on the same mesh, we'll also apply them both to the un-occluded arena. The result is shown below:
+
+<picture>
+ <img width="656" height="309" alt="spatial_smoothing_illustration_dark" src="https://github.com/user-attachments/assets/78eb88fa-89a8-49b2-a9ce-db00bd30db5e" />
+</picture>
+
+A) shows the original, unsmoothed map on the occluded maze, B) shows the map after applying Laplace smoothing with $\alpha=0.1$ and niter=100, E) shows D the map on the un-occluded arena after applying gaussian smoothing with a kernel size chosen to replicate the diffusion length of the Laplace smoothing as closely as possible, i.e.
+
+$$ \sigma = h \sqrt(\frac{n \alpha}{2}) $$
+
+where $h$ is the spatial bin size and $n$ is the number of iterations. In E) we show the Laplace smoothing on the un-occluded arena, and F) shows that the difference between Gaussian and Laplace smoothing is negligible. However, C) shows the difference between Gaussian smoothing on the un-occluded map after masking (black area) and Laplace smoothing directly on the occluded map. This difference shows that the Gaussian smoothing tends to increase the value of the map around the edges of the pillar.
