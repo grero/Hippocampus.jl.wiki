@@ -66,4 +66,38 @@ The left panel shows the raw firing rate map, while the right panel shows the ma
 ## Details on the smoothing
 To get a better estimate of the *actual* spatial firing rate of a cell, we essentially treat each measured spike count and bin occupancy as samples from underlying distributions. To approximate these distributions, we smooth the spike counts and the occupancy separately, and then approximate the true underlying continuous firing rate as the ratio between the smoothed spike counts and the smoothed bin occupancy.
 
-One challenge is applying smoothing in such a way that it respects the layout of the arena. For instance, when smoothing the floor, we want to make sure that we do not smooth inside the pillars. One way to achieve this would be to first smooth in an unconstrained manner, and then filter out the parts of the floor where the pillars are located.    
+One challenge is applying smoothing in such a way that it respects the layout of the arena. For instance, when smoothing the floor, we want to make sure that we do not smooth inside the pillars. One way to achieve this would be to first smooth in an unconstrained manner, and then filter out the parts of the floor where the pillars are located. Depending on where activity in is located on the map, this approach could introduce distortion. For example, if a cell has a place field near one of the pillars, smoothing "over" that pillar using gaussian smoothing could allow activity to "bleed" over to the other side of the pillar. 
+Another approach is to apply smoothing that respects the topology of the arena, i.e. that allows "mass" to "flow" naturally around boundaries. A natural candidate for this is the normalized Laplace matrix, which can be expressed in terms of the adjacency matrix $A_{ij}$ between two elements of the mesh,
+
+$$ L_{ij} = I - D_{ik}A_{kl}D_{lj} $$
+
+where 
+
+$$ D_{ii} = \frac{1}{\sqrt{\sum_j A_{ij}}} $$
+
+is a diagonal matrix with elements equal to the inverse of the sort of the degree of each element. Smoothing can then be done iteratively, by repeatedly multiplying the map $X$ with a smoothing matrix $G$ given by,
+
+$$ G_{ij} = 1 - \alpha L_{ij} $$
+
+where $\alpha$ is the smoothing factor.
+
+In code, the smoothing function looks like this:
+
+```julia
+function laplace_smoothing(X::Matrix{T}, Ls::AbstractMatrix{T}, α::Real;niter=1000) where T <: Real
+    G = I - α*Ls
+    Xs = copy(X)
+    # temporary storage
+    Xs2 = copy(X)
+    t0 = time()
+    for _ in 1:niter
+        # make sure we multiple with the columns of G since that is faster
+        mul!(Xs2, Xs, G)
+        Xs .= Xs2
+    end
+    t1 = time() - t0
+    Xs
+end
+```
+
+Here, we make use of the `BLAS` function `mul!` to perform the matrix multiplication in-place, thereby avoiding unnecessary memory allocation in the inner loop. 
