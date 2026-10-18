@@ -131,6 +131,6 @@ Next, we'll compare smoothing this map with a Laplace approach on the arena with
 
 A) shows the original, unsmoothed map on the occluded maze, B) shows the map after applying Laplace smoothing with $\alpha=0.1$ and niter=100, E) shows D the map on the un-occluded arena after applying gaussian smoothing with a kernel size chosen to replicate the diffusion length of the Laplace smoothing as closely as possible, i.e.
 
-$$ \sigma = h \sqrt(\frac{n \alpha}{2}) $$
+$$ \sigma = h \sqrt{ \frac{n \alpha}{2}} $$
 
 where $h$ is the spatial bin size and $n$ is the number of iterations. In E) we show the Laplace smoothing on the un-occluded arena, and F) shows that the difference between Gaussian and Laplace smoothing is negligible. However, C) shows the difference between Gaussian smoothing on the un-occluded map after masking (black area) and Laplace smoothing directly on the occluded map. This difference shows that the Gaussian smoothing tends to increase the value of the map around the edges of the pillar.
